@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#132A4A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>StoreLedger — Mobile Udhar & Credit Book</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #dbe4ee;
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Custom subtle scrollbar for mobile shell */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex justify-center bg-[#dbe4ee] text-[#0F172A]">
+
+  <!-- Mobile App Shell (Centered on Desktop, Full-Width on Mobile) -->
+  <div class="w-full max-w-[480px] min-h-screen bg-[#F8FAFC] shadow-2xl flex flex-col relative overflow-x-hidden">
+
+    <!-- Sticky App Header -->
+    <header class="sticky top-0 z-30 bg-[#132A4A] text-white px-4 py-3.5 shadow-md flex items-center justify-between">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-teal-500/20 border border-teal-400/30 flex items-center justify-center shrink-0">
+          <!-- Ledger Book SVG Icon -->
+          <svg class="w-5 h-5 text-teal-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+          </svg>
+        </div>
+        <div class="truncate">
+          <h1 id="headerStoreName" class="text-base font-bold tracking-tight truncate">My Store</h1>
+          <p class="text-[11px] text-slate-300 font-medium">Digital Udhar &amp; Cash Book</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        onclick="openStoreModal()"
+        class="px-3 py-1.5 rounded-xl bg-[#1E3A5F] hover:bg-[#274B7A] active:scale-95 text-xs font-semibold text-slate-100 border border-slate-600/60 transition flex items-center gap-1.5 shrink-0"
+        title="Edit Store Name"
+      >
+        <svg class="w-3.5 h-3.5 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+        </svg>
+        <span>Edit Shop</span>
+      </button>
+    </header>
+
+    <!-- Main Scrollable Content Area -->
+    <main class="flex-1 pb-24 px-4 pt-4 space-y-4">
+
+      <!-- ========================================================= -->
+      <!-- TAB 1: HOME / COUNTER DASHBOARD                           -->
+      <!-- ========================================================= -->
+      <section id="tab-home" class="space-y-4">
+
+        <!-- Live KPI Summary Grid -->
+        <div class="grid grid-cols-2 gap-2.5">
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Net Balance Due</span>
+            <p id="kpiNetDue" class="text-lg font-extrabold text-[#0F172A] mt-0.5">Rs. 0</p>
+            <span class="text-[11px] text-[#B45309] font-semibold">Total Market Baqaya</span>
+          </div>
+
+          <div class="bg-white p-3.5 rounded-2xl border border-slate-200/90 shadow-sm">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-500">Total Customers</span>
+            <p id="kpiCustomers" class="text-lg font-extrabold text-[#0F172A] mt-0.5">0</p>
+            <span id="kpiEntriesCount" class="text-[11px] text-slate-500 font-medium">0 total entries</span>
+          </div>
+
+          <div class="bg-[#FEF3C7] p-3 rounded-2xl border border-amber-300/80">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#B45309]">Total Udhar Given</span>
+            <p id="kpiUdhar" class="text-base font-bold text-[#B45309] mt-0.5">Rs. 0</p>
+          </div>
+
+          <div class="bg-[#ECFDF5] p-3 rounded-2xl border border-emerald-300/80">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-[#15803D]">Total Paid</span>
+            <p id="kpiPaid" class="text-base font-bold text-[#15803D] mt-0.5">Rs. 0</p>
+          </div>
+        </div>
+
+        <!-- Fast Counter Entry Card -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold text-[#0F172A]">Quick Counter Entry</h2>
+            <span id="entryModeBadge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] border border-amber-300/70">
+              Mode: Udhar (Credit)
+            </span>
+          </div>
+
+          <!-- Big Thumb-Friendly Toggle Buttons -->
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              id="btnModeUdhar"
+              onclick="setEntryType('Udhar')"
+              class="py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 border-2 transition active:scale-95 bg-[#D97706] text-white border-[#D97706] shadow-sm"
+            >
+              <span class="text-base leading-none">+</span> Give Udhar
+            </button>
+
+            <button
+              type="button"
+              id="btnModePayment"
+              onclick="setEntryType('Payment')"
+              class="py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 border-2 transition active:scale-95 bg-[#ECFDF5] text-[#15803D] border-emerald-300 hover:bg-emerald-100/70"
+            >
+              <span class="text-base leading-none">+</span> Cash Payment
+            </button>
+          </div>
+
+          <!-- Entry Form -->
+          <form id="entryForm" onsubmit="handleSaveEntry(event)" class="space-y-3">
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Date</label>
+                <input
+                  type="date"
+                  id="entryDate"
+                  required
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Amount (Rs.) *</label>
+                <input
+                  type="number"
+                  id="entryAmount"
+                  inputmode="decimal"
+                  step="any"
+                  min="1"
+                  placeholder="0"
+                  required
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-base font-bold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Customer Name *</label>
+              <input
+                type="text"
+                id="entryCustomer"
+                list="customerDatalist"
+                placeholder="Type or select customer..."
+                autocomplete="off"
+                required
+                oninput="autoFillCustomerPhone(this.value)"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+              />
+              <datalist id="customerDatalist"></datalist>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">WhatsApp #</label>
+                <input
+                  type="tel"
+                  id="entryWhatsapp"
+                  inputmode="tel"
+                  placeholder="03001234567"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+                />
+              </div>
+
+              <div>
+                <label class="block text-xs font-semibold text-slate-700 mb-1">Item / Notes</label>
+                <input
+                  type="text"
+                  id="entryItem"
+                  placeholder="e.g. Atta, Sugar, Cash"
+                  class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-medium focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+                />
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              id="btnSaveEntry"
+              class="w-full py-3.5 rounded-xl bg-[#132A4A] hover:bg-[#1B3A66] active:scale-[0.99] text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 12.75l6 6 9-13.5" />
+              </svg>
+              <span>Save Udhar Entry</span>
+            </button>
+          </form>
+        </div>
+
+        <!-- Recent Entries Feed -->
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-bold text-[#0F172A]">Recent Transactions</h3>
+            <span class="text-[11px] font-medium text-slate-400">Latest 10</span>
+          </div>
+          <div id="recentEntriesList" class="divide-y divide-slate-100">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 2: CUSTOMERS & BALANCES LIST                          -->
+      <!-- ========================================================= -->
+      <section id="tab-customers" class="hidden space-y-3.5">
+        <div class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-base font-bold text-[#0F172A]">Customers Ledger</h2>
+            <span id="customersCountBadge" class="text-xs font-semibold px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700">0 Customers</span>
+          </div>
+
+          <!-- Search Input -->
+          <div class="relative">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" />
+            </svg>
+            <input
+              type="text"
+              id="customerSearchInput"
+              oninput="renderCustomersList()"
+              placeholder="Search by customer name or WhatsApp #..."
+              class="w-full pl-10 pr-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+            />
+          </div>
+        </div>
+
+        <div id="customersListContainer" class="space-y-2.5">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 3: CUSTOMER STATEMENT & WHATSAPP REMINDER             -->
+      <!-- ========================================================= -->
+      <section id="tab-statement" class="hidden space-y-3.5">
+
+        <!-- Customer Selector Card -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+          <label class="block text-xs font-bold uppercase tracking-wider text-slate-500">Select Customer for Statement</label>
+          <div class="flex gap-2">
+            <select
+              id="statementCustomerSelect"
+              onchange="renderStatement(this.value)"
+              class="flex-1 px-3 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#132A4A]"
+            >
+              <option value="">-- Choose a Customer --</option>
+            </select>
+            <button
+              type="button"
+              onclick="renderStatement(document.getElementById('statementCustomerSelect').value)"
+              class="px-4 py-2.5 rounded-xl bg-[#0F766E] hover:bg-[#115E59] active:scale-95 text-white text-xs font-bold shrink-0"
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+
+        <!-- Statement Content (Shown when a customer is selected) -->
+        <div id="statementContent" class="hidden space-y-3.5">
+
+          <!-- Balance Summary Card -->
+          <div class="bg-[#132A4A] text-white p-4 rounded-2xl shadow-md space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <p id="stmtStoreName" class="text-[11px] uppercase tracking-wider text-teal-300 font-bold">MY STORE</p>
+                <h3 id="stmtCustomerName" class="text-lg font-extrabold mt-0.5">Customer Name</h3>
+                <p id="stmtWhatsappDisplay" class="text-xs text-slate-300 mt-0.5">WhatsApp: Not saved</p>
+              </div>
+              <button
+                type="button"
+                onclick="editSelectedCustomerWhatsapp()"
+                class="px-2.5 py-1.5 rounded-xl bg-[#1E3A5F] hover:bg-[#274B7A] text-xs font-semibold text-slate-100 border border-slate-600/60"
+              >
+                Edit #
+              </button>
+            </div>
+
+            <div class="grid grid-cols-3 gap-2 pt-2 border-t border-slate-700/80 text-center">
+              <div class="bg-[#1E3A5F]/80 p-2 rounded-xl border border-amber-400/20">
+                <span class="text-[10px] text-amber-200 block">Total Udhar</span>
+                <span id="stmtTotalUdhar" class="text-xs font-bold text-amber-300">Rs. 0</span>
+              </div>
+              <div class="bg-[#1E3A5F]/80 p-2 rounded-xl border border-emerald-400/20">
+                <span class="text-[10px] text-emerald-200 block">Total Paid</span>
+                <span id="stmtTotalPaid" class="text-xs font-bold text-emerald-300">Rs. 0</span>
+              </div>
+              <div class="bg-[#0F766E]/35 border border-teal-400/40 p-2 rounded-xl">
+                <span class="text-[10px] text-teal-200 block font-semibold">NET DUE</span>
+                <span id="stmtNetDue" class="text-sm font-extrabold text-white">Rs. 0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- WhatsApp Message Box & Multi-Language Selector -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <label for="whatsappLangSelect" class="text-xs font-bold text-[#0F172A]">Reminder Language</label>
+              <select
+                id="whatsappLangSelect"
+                onchange="handleLanguageChange(this.value)"
+                class="px-3 py-1.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-xs font-bold text-[#132A4A] focus:outline-none focus:ring-2 focus:ring-[#0F766E]"
+              >
+                <option value="roman_urdu">Roman Urdu</option>
+                <option value="english">English</option>
+                <option value="arabic">Arabic (العربية)</option>
+                <option value="hindi">Hindi (हिन्दी)</option>
+                <option value="bengali">Bengali (বাংলা)</option>
+                <option value="sinhala">Sinhala (සිංහල)</option>
+              </select>
+            </div>
+
+            <textarea
+              id="stmtWhatsappMsg"
+              rows="3"
+              dir="auto"
+              class="w-full p-3 rounded-xl border border-slate-300 bg-[#F8FAFC] text-xs leading-relaxed text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0F766E] focus:bg-white"
+            ></textarea>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="sendWhatsAppReminder()"
+                class="py-3 px-3 rounded-xl bg-[#15803D] hover:bg-[#166534] active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
+                  <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/>
+                </svg>
+                <span>Send WhatsApp</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="copyStatementMessage()"
+                class="py-3 px-3 rounded-xl bg-[#132A4A] hover:bg-[#1B3A66] active:scale-95 text-white font-bold text-xs shadow-sm flex items-center justify-center gap-1.5"
+              >
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M15.666 3.888A2.25 2.25 0 0013.5 2.25h-3c-1.03 0-1.9.693-2.166 1.638m7.332 0c.055.194.084.4.084.612v0a.75.75 0 01-.75.75H9a.75.75 0 01-.75-.75v0c0-.212.03-.418.084-.612m7.332 0c.646.049 1.288.11 1.927.184 1.1.128 1.907 1.077 1.907 2.185V19.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 19.5V6.257c0-1.108.806-2.057 1.907-2.185a48.208 48.208 0 011.927-.184" />
+                </svg>
+                <span>Copy Message</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Customer Transaction History -->
+          <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-2.5">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Transaction History</h4>
+            <div id="stmtTransactionsList" class="divide-y divide-slate-100">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Empty State when no customer selected -->
+        <div id="statementEmptyState" class="bg-white p-8 rounded-2xl border border-slate-200 text-center space-y-2">
+          <p class="text-sm font-bold text-[#0F172A]">No Customer Selected</p>
+          <p class="text-xs text-slate-500">Choose a customer from the dropdown above or tap any customer on the Customers tab to view their full Udhar report.</p>
+        </div>
+
+      </section>
+
+      <!-- ========================================================= -->
+      <!-- TAB 4: BACKUP, EXCEL EXPORT & SETTINGS                    -->
+      <!-- ========================================================= -->
+      <section id="tab-backup" class="hidden space-y-3.5">
+
+        <!-- Shop Name & Default WhatsApp Country Code -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F172A]">Shop &amp; WhatsApp Settings</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Customize your shop name and default country dial code for local mobile numbers.</p>
+          </div>
+
+          <div class="grid grid-cols-1 gap-2.5">
+            <div>
+              <label for="settingsStoreName" class="block text-xs font-semibold text-slate-700 mb-1">Store Name</label>
+              <input
+                type="text"
+                id="settingsStoreName"
+                placeholder="e.g. Al-Madina General Store"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+              />
+            </div>
+
+            <div>
+              <label for="settingsCountryCode" class="block text-xs font-semibold text-slate-700 mb-1">Default WhatsApp Country Code</label>
+              <select
+                id="settingsCountryCode"
+                class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-[#F8FAFC] text-sm font-semibold text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#132A4A] focus:bg-white"
+              >
+                <option value="92">Pakistan (+92)</option>
+                <option value="966">Saudi Arabia (+966)</option>
+                <option value="91">India (+91)</option>
+                <option value="880">Bangladesh (+880)</option>
+                <option value="94">Sri Lanka (+94)</option>
+                <option value="93">Afghanistan (+93)</option>
+                <option value="971">UAE (+971)</option>
+              </select>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onclick="saveShopSettings()"
+            class="w-full py-3 px-4 rounded-xl bg-[#0F766E] hover:bg-[#115E59] active:scale-[0.99] text-white font-bold text-xs shadow-sm transition"
+          >
+            Save Shop Settings
+          </button>
+        </div>
+
+        <!-- Excel & Google Sheets Export -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F172A]">Excel &amp; Google Sheets Export</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Download a spreadsheet containing all customer balances and entries. Opens directly in Excel or Google Sheets.</p>
+          </div>
+
+          <button
+            type="button"
+            onclick="exportExcelCSV()"
+            class="w-full py-3.5 px-4 rounded-xl bg-[#132A4A] hover:bg-[#1B3A66] active:scale-[0.99] text-white font-bold text-xs shadow-sm flex items-center justify-center gap-2"
+          >
+            <svg class="w-4 h-4 text-teal-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3" />
+            </svg>
+            <span>Export Excel-Ready CSV (.csv)</span>
+          </button>
+        </div>
+
+        <!-- Phone Backup & Restore (.json) -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <div>
+            <h2 class="text-sm font-bold text-[#0F172A]">Phone Backup &amp; Restore</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Save a backup file before changing phones, or restore from an earlier backup file.</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="downloadJsonBackup()"
+              class="py-3 px-3 rounded-xl bg-[#132A4A] hover:bg-[#1B3A66] active:scale-95 text-white font-bold text-xs flex items-center justify-center gap-1.5"
+            >
+              <span>Download Backup</span>
+            </button>
+
+            <label class="py-3 px-3 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100/80 active:scale-95 text-[#15803D] font-bold text-xs border border-emerald-300 flex items-center justify-center gap-1.5 cursor-pointer text-center">
+              <span>Restore Backup</span>
+              <input type="file" accept=".json" onchange="restoreJsonBackup(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Demo & Reset Controls -->
+        <div class="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm space-y-3">
+          <h2 class="text-sm font-bold text-[#0F172A]">Counter Demo &amp; Reset</h2>
+          <div class="grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onclick="loadSampleData()"
+              class="py-2.5 px-3 rounded-xl bg-[#ECFDF5] hover:bg-emerald-100 text-[#15803D] border border-emerald-300 font-bold text-xs"
+            >
+              Load Sample Data
+            </button>
+
+            <button
+              type="button"
+              onclick="confirmResetData()"
+              class="py-2.5 px-3 rounded-xl bg-[#FEF3C7] hover:bg-amber-200/80 text-[#B45309] border border-amber-300 font-bold text-xs"
+            >
+              Reset All Data
+            </button>
+          </div>
+        </div>
+
+        <div class="text-center text-[11px] text-slate-400 pt-2">
+          Data is stored offline on this device. Export backups regularly.
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- Sticky Bottom Navigation Bar (4 Tabs) -->
+    <nav class="fixed bottom-0 w-full max-w-[480px] bg-white border-t border-slate-200 px-2 py-1.5 grid grid-cols-4 gap-1 z-30 shadow-[0_-4px_12px_rgba(19,42,74,0.06)]">
+      <button
+        type="button"
+        id="nav-home"
+        onclick="switchTab('home')"
+        class="py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-[#132A4A] bg-slate-100 font-bold transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>
+        <span class="text-[11px]">Counter</span>
+      </button>
+
+      <button
+        type="button"
+        id="nav-customers"
+        onclick="switchTab('customers')"
+        class="py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#132A4A] font-semibold transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 19.128a9.38 9.38 0 002.625.372 9.337 9.337 0 004.121-.952 4.125 4.125 0 00-7.533-2.493M15 19.128v-.003c0-1.113-.285-2.16-.786-3.07M15 19.128v.106A12.318 12.318 0 018.624 21c-2.331 0-4.512-.645-6.374-1.766l-.001-.109a6.375 6.375 0 0111.964-3.07M12 6.375a3.375 3.375 0 11-6.75 0 3.375 3.375 0 016.75 0zm8.25 2.25a2.625 2.625 0 11-5.25 0 2.625 2.625 0 015.25 0z" />
+        </svg>
+        <span class="text-[11px]">Customers</span>
+      </button>
+
+      <button
+        type="button"
+        id="nav-statement"
+        onclick="switchTab('statement')"
+        class="py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#132A4A] font-semibold transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 14.25v-2.625a3.375 3.375 0 00-3.375-3.375h-1.5A1.125 1.125 0 0113.5 7.125v-1.5a3.375 3.375 0 00-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 00-9-9z" />
+        </svg>
+        <span class="text-[11px]">Statement</span>
+      </button>
+
+      <button
+        type="button"
+        id="nav-backup"
+        onclick="switchTab('backup')"
+        class="py-2 rounded-xl flex flex-col items-center justify-center gap-1 text-slate-500 hover:text-[#132A4A] font-semibold transition"
+      >
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375m16.5 0v3.75m-16.5-3.75v3.75m16.5 0v3.75C20.25 16.153 16.556 18 12 18s-8.25-1.847-8.25-4.125v-3.75m16.5 0c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125" />
+        </svg>
+        <span class="text-[11px]">Backup</span>
+      </button>
+    </nav>
+
+    <!-- ========================================================= -->
+    <!-- CUSTOM MODAL: STORE NAME & INLINE INPUTS (NO alert/prompt)-->
+    <!-- ========================================================= -->
+    <div id="customModal" class="hidden fixed inset-0 z-50 bg-[#132A4A]/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4 border border-slate-200">
+        <h3 id="modalTitle" class="text-base font-extrabold text-[#0F172A]">Store Setup</h3>
+        <p id="modalDesc" class="text-xs text-slate-500">Enter your shop or business name to display on statements and WhatsApp reminders.</p>
+        <input
+          type="text"
+          id="modalInput"
+          placeholder="e.g. Al-Madina General Store"
+          class="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-[#132A4A]"
+        />
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            id="modalCancelBtn"
+            onclick="closeModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="modalConfirmBtn"
+            class="px-4 py-2 rounded-xl bg-[#132A4A] text-white text-xs font-bold"
+          >
+            Save
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Confirm Dialog Modal (Replaces window.confirm) -->
+    <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-[#132A4A]/65 backdrop-blur-xs flex items-center justify-center p-4">
+      <div class="bg-white w-full max-w-sm rounded-2xl p-5 shadow-2xl space-y-4 border border-slate-200">
+        <h3 id="confirmTitle" class="text-base font-extrabold text-[#0F172A]">Confirm Action</h3>
+        <p id="confirmMessage" class="text-xs text-slate-600 leading-relaxed">Are you sure?</p>
+        <div class="flex justify-end gap-2">
+          <button
+            type="button"
+            onclick="closeConfirmModal()"
+            class="px-4 py-2 rounded-xl bg-slate-100 text-slate-700 text-xs font-bold"
+          >
+            Cancel
+          </button>
+          <button
+            type="button"
+            id="confirmYesBtn"
+            class="px-4 py-2 rounded-xl bg-[#D97706] text-white text-xs font-bold"
+          >
+            Confirm
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Floating Toast Notification -->
+    <div
+      id="toastNotification"
+      class="pointer-events-none fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#132A4A] text-white text-xs font-semibold px-4 py-2.5 rounded-full shadow-lg opacity-0 transition-opacity duration-200 whitespace-nowrap border border-teal-400/30"
+    >
+      Saved!
+    </div>
+
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION LOGIC (OFFLINE-FIRST LOCALSTORAGE LEDGER)     -->
+  <!-- ========================================================= -->
+  <script>
+    // Storage Keys
+    const STORAGE_KEYS = {
+      STORE_NAME: 'storeledger_mobile_store_name_v1',
+      CUSTOMERS: 'storeledger_mobile_customers_v1',
+      ENTRIES: 'storeledger_mobile_entries_v1',
+      WHATSAPP_LANG: 'storeledger_mobile_wa_lang_v1',
+      COUNTRY_CODE: 'storeledger_mobile_country_code_v1'
+    };
+
+    // App State
+    let appState = {
+      storeName: '',
+      countryCode: '92',
+      whatsappLang: 'roman_urdu',
+      customers: [], // { name, whatsapp, openingBalance }
+      entries: [],   // { id, date, customerName, type: 'Udhar'|'Payment', item, amount }
+      currentEntryType: 'Udhar',
+      selectedStatementCustomer: ''
+    };
+
+    // Initialize Application on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      loadFromStorage();
+      setDefaultDate();
+      syncSettingsInputs();
+      refreshAllViews();
+
+      // Prompt for Store Name on first visit if not configured yet
+      if (!appState.storeName) {
+        appState.storeName = 'My Store';
+        saveToStorage();
+        updateStoreHeader();
+        openStoreModal(true);
+      }
+    });
+
+    function loadFromStorage() {
+      try {
+        const savedName = localStorage.getItem(STORAGE_KEYS.STORE_NAME);
+        const savedCustomers = JSON.parse(localStorage.getItem(STORAGE_KEYS.CUSTOMERS) || '[]');
+        const savedEntries = JSON.parse(localStorage.getItem(STORAGE_KEYS.ENTRIES) || '[]');
+        const savedLang = localStorage.getItem(STORAGE_KEYS.WHATSAPP_LANG);
+        const savedCode = localStorage.getItem(STORAGE_KEYS.COUNTRY_CODE);
+
+        appState.storeName = savedName || '';
+        appState.customers = Array.isArray(savedCustomers) ? savedCustomers : [];
+        appState.entries = Array.isArray(savedEntries) ? savedEntries : [];
+        appState.whatsappLang = savedLang || 'roman_urdu';
+        appState.countryCode = savedCode || '92';
+      } catch (err) {
+        console.error('Error reading localStorage:', err);
+      }
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.STORE_NAME, appState.storeName);
+        localStorage.setItem(STORAGE_KEYS.CUSTOMERS, JSON.stringify(appState.customers));
+        localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(appState.entries));
+        localStorage.setItem(STORAGE_KEYS.WHATSAPP_LANG, appState.whatsappLang);
+        localStorage.setItem(STORAGE_KEYS.COUNTRY_CODE, appState.countryCode);
+      } catch (err) {
+        showToast('Storage full or blocked!');
+      }
+    }
+
+    function syncSettingsInputs() {
+      const storeInput = document.getElementById('settingsStoreName');
+      const codeSelect = document.getElementById('settingsCountryCode');
+      const langSelect = document.getElementById('whatsappLangSelect');
+
+      if (storeInput) storeInput.value = appState.storeName || '';
+      if (codeSelect) codeSelect.value = appState.countryCode || '92';
+      if (langSelect) langSelect.value = appState.whatsappLang || 'roman_urdu';
+    }
+
+    function saveShopSettings() {
+      const storeInput = document.getElementById('settingsStoreName');
+      const codeSelect = document.getElementById('settingsCountryCode');
+      const newName = (storeInput.value || '').trim() || 'My Store';
+      const newCode = codeSelect.value || '92';
+
+      appState.storeName = newName;
+      appState.countryCode = newCode;
+      saveToStorage();
+      updateStoreHeader();
+
+      if (appState.selectedStatementCustomer) {
+        renderStatement(appState.selectedStatementCustomer);
+      }
+      showToast('Shop settings saved!');
+    }
+
+    function setDefaultDate() {
+      const today = new Date().toISOString().split('T')[0];
+      document.getElementById('entryDate').value = today;
+    }
+
+    function formatCurrency(num) {
+      const val = Number(num) || 0;
+      return 'Rs. ' + val.toLocaleString('en-PK', { maximumFractionDigits: 0 });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toastNotification');
+      toast.textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2400);
+    }
+
+    // Navigation Tab Switcher
+    function switchTab(tabName) {
+      const tabs = ['home', 'customers', 'statement', 'backup'];
+      tabs.forEach((t) => {
+        const section = document.getElementById(`tab-${t}`);
+        const navBtn = document.getElementById(`nav-${t}`);
+        if (t === tabName) {
+          section.classList.remove('hidden');
+          navBtn.classList.add('text-[#132A4A]', 'bg-slate-100', 'font-bold');
+          navBtn.classList.remove('text-slate-500', 'font-semibold');
+        } else {
+          section.classList.add('hidden');
+          navBtn.classList.remove('text-[#132A4A]', 'bg-slate-100', 'font-bold');
+          navBtn.classList.add('text-slate-500', 'font-semibold');
+        }
+      });
+
+      if (tabName === 'customers') renderCustomersList();
+      if (tabName === 'statement') {
+        populateStatementDropdown();
+        if (appState.selectedStatementCustomer) {
+          renderStatement(appState.selectedStatementCustomer);
+        }
+      }
+      if (tabName === 'backup') {
+        syncSettingsInputs();
+      }
+    }
+
+    // Toggle Udhar vs Payment Mode on Counter
+    function setEntryType(type) {
+      appState.currentEntryType = type;
+      const btnUdhar = document.getElementById('btnModeUdhar');
+      const btnPayment = document.getElementById('btnModePayment');
+      const badge = document.getElementById('entryModeBadge');
+      const saveBtn = document.getElementById('btnSaveEntry').querySelector('span');
+
+      if (type === 'Udhar') {
+        btnUdhar.className = 'py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 border-2 transition active:scale-95 bg-[#D97706] text-white border-[#D97706] shadow-sm';
+        btnPayment.className = 'py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 border-2 transition active:scale-95 bg-[#ECFDF5] text-[#15803D] border-emerald-300 hover:bg-emerald-100/70';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#FEF3C7] text-[#B45309] border border-amber-300/70';
+        badge.textContent = 'Mode: Udhar (Credit)';
+        saveBtn.textContent = 'Save Udhar Entry';
+      } else {
+        btnPayment.className = 'py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 border-2 transition active:scale-95 bg-[#15803D] text-white border-[#15803D] shadow-sm';
+        btnUdhar.className = 'py-3 px-3 rounded-xl font-bold text-sm flex items-center justify-center gap-1.5 border-2 transition active:scale-95 bg-[#FEF3C7] text-[#B45309] border-amber-300 hover:bg-amber-200/60';
+        badge.className = 'text-xs font-bold px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#15803D] border border-emerald-300/70';
+        badge.textContent = 'Mode: Cash Payment';
+        saveBtn.textContent = 'Save Payment Entry';
+      }
+    }
+
+    // Auto-fill WhatsApp # when typing/selecting an existing customer
+    function autoFillCustomerPhone(nameVal) {
+      const clean = nameVal.trim().toLowerCase();
+      if (!clean) return;
+      const found = appState.customers.find((c) => c.name.trim().toLowerCase() === clean);
+      if (found && found.whatsapp) {
+        document.getElementById('entryWhatsapp').value = found.whatsapp;
+      }
+    }
+
+    // Save New Transaction Entry
+    function handleSaveEntry(event) {
+      event.preventDefault();
+      const dateVal = document.getElementById('entryDate').value || new Date().toISOString().split('T')[0];
+      const custName = document.getElementById('entryCustomer').value.trim();
+      const waNum = document.getElementById('entryWhatsapp').value.trim();
+      const itemNotes = document.getElementById('entryItem').value.trim();
+      const amountVal = parseFloat(document.getElementById('entryAmount').value);
+
+      if (!custName) {
+        showToast('Please enter customer name');
+        return;
+      }
+      if (isNaN(amountVal) || amountVal <= 0) {
+        showToast('Enter a valid amount');
+        return;
+      }
+
+      // Upsert Customer Record
+      let existingCust = appState.customers.find(
+        (c) => c.name.trim().toLowerCase() === custName.toLowerCase()
+      );
+      if (existingCust) {
+        if (waNum) existingCust.whatsapp = waNum;
+      } else {
+        appState.customers.push({
+          name: custName,
+          whatsapp: waNum,
+          openingBalance: 0
+        });
+      }
+
+      // Add Transaction
+      appState.entries.push({
+        id: 'TXN-' + Date.now() + '-' + Math.random().toString(36).substring(2, 6),
+        date: dateVal,
+        customerName: existingCust ? existingCust.name : custName,
+        type: appState.currentEntryType,
+        item: itemNotes,
+        amount: amountVal
+      });
+
+      saveToStorage();
+      refreshAllViews();
+
+      // Clear Inputs for next counter customer
+      document.getElementById('entryCustomer').value = '';
+      document.getElementById('entryWhatsapp').value = '';
+      document.getElementById('entryItem').value = '';
+      document.getElementById('entryAmount').value = '';
+
+      showToast(`${appState.currentEntryType} of ${formatCurrency(amountVal)} saved!`);
+    }
+
+    // Delete a single transaction with confirmation
+    function requestDeleteEntry(entryId) {
+      openConfirmModal(
+        'Delete Entry?',
+        'Are you sure you want to delete this entry? Customer and dashboard balances will recalculate automatically.',
+        () => {
+          appState.entries = appState.entries.filter((e) => e.id !== entryId);
+          saveToStorage();
+          refreshAllViews();
+          if (appState.selectedStatementCustomer) {
+            renderStatement(appState.selectedStatementCustomer);
+          }
+          showToast('Entry deleted');
+        }
+      );
+    }
+
+    // Compute Ledger Metrics per Customer & Overall
+    function computeLedgerSummary() {
+      let totalUdhar = 0;
+      let totalPaid = 0;
+
+      const customerMap = new Map();
+
+      appState.customers.forEach((c) => {
+        customerMap.set(c.name.trim().toLowerCase(), {
+          name: c.name.trim(),
+          whatsapp: c.whatsapp || '',
+          opening: Number(c.openingBalance) || 0,
+          udhar: 0,
+          paid: 0,
+          netDue: Number(c.openingBalance) || 0,
+          transactions: []
+        });
+      });
+
+      appState.entries.forEach((e) => {
+        const amt = Number(e.amount) || 0;
+        const key = e.customerName.trim().toLowerCase();
+
+        if (!customerMap.has(key)) {
+          customerMap.set(key, {
+            name: e.customerName.trim(),
+            whatsapp: '',
+            opening: 0,
+            udhar: 0,
+            paid: 0,
+            netDue: 0,
+            transactions: []
+          });
+        }
+
+        const record = customerMap.get(key);
+        if (e.type === 'Udhar') {
+          totalUdhar += amt;
+          record.udhar += amt;
+        } else if (e.type === 'Payment') {
+          totalPaid += amt;
+          record.paid += amt;
+        }
+        record.netDue = record.opening + record.udhar - record.paid;
+        record.transactions.push(e);
+      });
+
+      const customersList = Array.from(customerMap.values()).sort((a, b) => b.netDue - a.netDue);
+      const totalOpening = customersList.reduce((acc, c) => acc + c.opening, 0);
+      const netReceivable = totalOpening + totalUdhar - totalPaid;
+
+      return {
+        totalUdhar,
+        totalPaid,
+        netReceivable,
+        customersList
+      };
+    }
+
+    function refreshAllViews() {
+      updateStoreHeader();
+      const summary = computeLedgerSummary();
+
+      // Update KPI Cards
+      document.getElementById('kpiNetDue').textContent = formatCurrency(summary.netReceivable);
+      document.getElementById('kpiCustomers').textContent = summary.customersList.length;
+      document.getElementById('kpiEntriesCount').textContent = `${appState.entries.length} total entries`;
+      document.getElementById('kpiUdhar').textContent = formatCurrency(summary.totalUdhar);
+      document.getElementById('kpiPaid').textContent = formatCurrency(summary.totalPaid);
+
+      // Update Autocomplete Datalist
+      const datalist = document.getElementById('customerDatalist');
+      datalist.innerHTML = summary.customersList
+        .map((c) => `<option value="${escapeHtml(c.name)}">`)
+        .join('');
+
+      renderRecentEntries();
+      renderCustomersList();
+      populateStatementDropdown();
+    }
+
+    function updateStoreHeader() {
+      document.getElementById('headerStoreName').textContent = appState.storeName || 'My Store';
+    }
+
+    function renderRecentEntries() {
+      const container = document.getElementById('recentEntriesList');
+      const recent = [...appState.entries].reverse().slice(0, 10);
+
+      if (recent.length === 0) {
+        container.innerHTML = `
+          <div class="py-6 text-center text-xs text-slate-400">
+            No entries yet. Add your first Udhar or Payment above!
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = recent
+        .map((e) => {
+          const isUdhar = e.type === 'Udhar';
+          const badgeClass = isUdhar
+            ? 'bg-[#FEF3C7] text-[#B45309]'
+            : 'bg-[#ECFDF5] text-[#15803D]';
+          const amountClass = isUdhar ? 'text-[#B45309]' : 'text-[#15803D]';
+          const sign = isUdhar ? '+' : '-';
+
+          return `
+            <div class="py-2.5 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onclick="openCustomerStatement('${escapeJs(e.customerName)}')"
+                    class="text-sm font-bold text-[#0F172A] hover:underline truncate text-left"
+                  >
+                    ${escapeHtml(e.customerName)}
+                  </button>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${badgeClass}">${e.type}</span>
+                </div>
+                <p class="text-[11px] text-slate-500 truncate mt-0.5">
+                  ${escapeHtml(e.date)}${e.item ? ' • ' + escapeHtml(e.item) : ''}
+                </p>
+              </div>
+
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-sm font-extrabold ${amountClass}">${sign} ${formatCurrency(e.amount)}</span>
+                <button
+                  type="button"
+                  onclick="requestDeleteEntry('${escapeJs(e.id)}')"
+                  class="p-1.5 rounded-lg text-slate-400 hover:text-[#B45309] hover:bg-[#FEF3C7]/70"
+                  title="Delete Entry"
+                >
+                  <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function renderCustomersList() {
+      const summary = computeLedgerSummary();
+      const query = (document.getElementById('customerSearchInput').value || '').trim().toLowerCase();
+
+      const filtered = summary.customersList.filter((c) => {
+        if (!query) return true;
+        return (
+          c.name.toLowerCase().includes(query) ||
+          (c.whatsapp && c.whatsapp.toLowerCase().includes(query))
+        );
+      });
+
+      document.getElementById('customersCountBadge').textContent = `${filtered.length} Customers`;
+      const container = document.getElementById('customersListContainer');
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white p-8 rounded-2xl border border-slate-200 text-center text-xs text-slate-500">
+            No matching customers found.
+          </div>`;
+        return;
+      }
+
+      container.innerHTML = filtered
+        .map((c) => {
+          let statusLabel = 'Clear';
+          let statusClass = 'bg-[#ECFDF5] text-[#15803D]';
+          let dueColor = 'text-[#15803D]';
+
+          if (c.netDue > 0) {
+            statusLabel = 'Payment Due';
+            statusClass = 'bg-[#FEF3C7] text-[#B45309]';
+            dueColor = 'text-[#B45309]';
+          } else if (c.netDue < 0) {
+            statusLabel = 'Advance';
+            statusClass = 'bg-teal-50 text-[#0F766E]';
+            dueColor = 'text-[#0F766E]';
+          }
+
+          return `
+            <div
+              onclick="openCustomerStatement('${escapeJs(c.name)}')"
+              class="bg-white p-3.5 rounded-2xl border border-slate-200 shadow-sm hover:border-[#132A4A]/50 active:scale-[0.99] transition cursor-pointer flex items-center justify-between gap-3"
+            >
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-sm font-bold text-[#0F172A] truncate">${escapeHtml(c.name)}</h3>
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${statusClass} shrink-0">${statusLabel}</span>
+                </div>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  ${c.whatsapp ? 'WhatsApp: ' + escapeHtml(c.whatsapp) : 'No WhatsApp # saved'}
+                </p>
+              </div>
+
+              <div class="text-right shrink-0">
+                <span class="text-[10px] uppercase tracking-wider text-slate-400 block font-semibold">Net Due</span>
+                <span class="text-base font-extrabold ${dueColor}">${formatCurrency(c.netDue)}</span>
+              </div>
+            </div>
+          `;
+        })
+        .join('');
+    }
+
+    function openCustomerStatement(customerName) {
+      appState.selectedStatementCustomer = customerName;
+      switchTab('statement');
+      const selectEl = document.getElementById('statementCustomerSelect');
+      selectEl.value = customerName;
+      renderStatement(customerName);
+    }
+
+    function populateStatementDropdown() {
+      const summary = computeLedgerSummary();
+      const selectEl = document.getElementById('statementCustomerSelect');
+      const currentVal = selectEl.value || appState.selectedStatementCustomer;
+
+      selectEl.innerHTML =
+        `<option value="">-- Choose a Customer --</option>` +
+        summary.customersList
+          .map(
+            (c) =>
+              `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)} (${formatCurrency(c.netDue)})</option>`
+          )
+          .join('');
+
+      if (currentVal) {
+        selectEl.value = currentVal;
+      }
+    }
+
+    // Build Multi-Language WhatsApp Reminder Message
+    function buildReminderMessage(langKey, customerName, storeName, netDueAmount) {
+      const cleanCustomer = customerName || 'Customer';
+      const cleanStore = storeName || 'My Store';
+      const formattedAmt = Number(netDueAmount || 0).toLocaleString('en-PK', { maximumFractionDigits: 0 });
+      const amountWithCurrency = `Rs. ${formattedAmt}`;
+
+      switch (langKey) {
+        case 'english':
+          return `Hello ${cleanCustomer}, your pending Udhar / credit balance at ${cleanStore} is ${amountWithCurrency}. Kindly clear the dues at your earliest convenience. Thank you!`;
+        case 'arabic':
+          return `مرحباً ${cleanCustomer}، رصيد الذمم / المستحق عليك لدى ${cleanStore} هو ${amountWithCurrency}. نرجو التكرم بالسداد في أقرب وقت ممكن. شكراً لك!`;
+        case 'hindi':
+          return `नमस्ते ${cleanCustomer}, ${cleanStore} पर आपका बकाया उधार ${amountWithCurrency} है। कृपया जल्द से जल्द भुगतान करने की कृपा करें। धन्यवाद!`;
+        case 'bengali':
+          return `আসসালামু আলাইকুম ${cleanCustomer}, ${cleanStore}-এ আপনার বকেয়া বাকি ${amountWithCurrency}। অনুগ্রহ করে দ্রুত পরিশোধ করবেন। ধন্যবাদ!`;
+        case 'sinhala':
+          return `ආයුබෝවන් ${cleanCustomer}, ${cleanStore} හි ඔබගේ හිඟ ණය ශේෂය ${amountWithCurrency} වේ. කරුණාකර හැකි ඉක්මනින් ගෙවීම සිදු කරන්න. ස්තූතියි!`;
+        case 'roman_urdu':
+        default:
+          return `Assalam-o-Alaikum ${cleanCustomer}, aap ka ${cleanStore} ke zimme total Udhar / Baqaya amount ${amountWithCurrency} hai. Meherbani farma kar jald adaigi kar dein. Shukriya!`;
+      }
+    }
+
+    function handleLanguageChange(langKey) {
+      appState.whatsappLang = langKey || 'roman_urdu';
+      saveToStorage();
+      if (appState.selectedStatementCustomer) {
+        renderStatement(appState.selectedStatementCustomer);
+      }
+    }
+
+    function renderStatement(customerName) {
+      const contentBox = document.getElementById('statementContent');
+      const emptyBox = document.getElementById('statementEmptyState');
+
+      if (!customerName) {
+        contentBox.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      appState.selectedStatementCustomer = customerName;
+      const summary = computeLedgerSummary();
+      const cust = summary.customersList.find(
+        (c) => c.name.trim().toLowerCase() === customerName.trim().toLowerCase()
+      );
+
+      if (!cust) {
+        contentBox.classList.add('hidden');
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+
+      emptyBox.classList.add('hidden');
+      contentBox.classList.remove('hidden');
+
+      document.getElementById('stmtStoreName').textContent = (appState.storeName || 'MY STORE').toUpperCase();
+      document.getElementById('stmtCustomerName').textContent = cust.name;
+      document.getElementById('stmtWhatsappDisplay').textContent = cust.whatsapp
+        ? `WhatsApp: ${cust.whatsapp}`
+        : 'WhatsApp: Not saved (Tap Edit # to add)';
+      document.getElementById('stmtTotalUdhar').textContent = formatCurrency(cust.udhar);
+      document.getElementById('stmtTotalPaid').textContent = formatCurrency(cust.paid);
+      document.getElementById('stmtNetDue').textContent = formatCurrency(cust.netDue);
+
+      // Sync language selector and populate localized reminder message
+      const langSelect = document.getElementById('whatsappLangSelect');
+      langSelect.value = appState.whatsappLang || 'roman_urdu';
+      document.getElementById('stmtWhatsappMsg').value = buildReminderMessage(
+        appState.whatsappLang,
+        cust.name,
+        appState.storeName,
+        cust.netDue
+      );
+
+      // Render Customer Transactions
+      const txContainer = document.getElementById('stmtTransactionsList');
+      const txList = [...cust.transactions].reverse();
+
+      if (txList.length === 0) {
+        txContainer.innerHTML = `<p class="py-4 text-center text-xs text-slate-400">No entries recorded for this customer.</p>`;
+      } else {
+        txContainer.innerHTML = txList
+          .map((t) => {
+            const isUdhar = t.type === 'Udhar';
+            return `
+              <div class="py-2.5 flex items-center justify-between gap-2">
+                <div>
+                  <span class="text-xs font-bold ${isUdhar ? 'text-[#B45309]' : 'text-[#15803D]'}">${t.type}</span>
+                  <span class="text-[11px] text-slate-400 ml-1.5">${escapeHtml(t.date)}</span>
+                  ${t.item ? `<p class="text-xs text-slate-600 mt-0.5">${escapeHtml(t.item)}</p>` : ''}
+                </div>
+                <span class="text-xs font-extrabold ${isUdhar ? 'text-[#B45309]' : 'text-[#15803D]'}">
+                  ${isUdhar ? '+' : '-'} ${formatCurrency(t.amount)}
+                </span>
+              </div>
+            `;
+          })
+          .join('');
+      }
+    }
+
+    // Format local mobile numbers using the configured default country code for wa.me links
+    function formatWhatsAppNumber(rawPhone) {
+      let digits = (rawPhone || '').replace(/\D/g, '');
+      if (!digits) return '';
+      if (digits.startsWith('00')) digits = digits.slice(2);
+
+      const cc = (appState.countryCode || '92').replace(/\D/g, '') || '92';
+      if (digits.startsWith(cc) && digits.length >= cc.length + 7) {
+        return digits;
+      }
+      if (digits.startsWith('0')) {
+        return cc + digits.slice(1);
+      }
+      return cc + digits;
+    }
+
+    function sendWhatsAppReminder() {
+      const custName = appState.selectedStatementCustomer;
+      if (!custName) return;
+
+      const custObj = appState.customers.find(
+        (c) => c.name.trim().toLowerCase() === custName.trim().toLowerCase()
+      );
+      const formattedPhone = formatWhatsAppNumber(custObj ? custObj.whatsapp : '');
+
+      if (!formattedPhone) {
+        editSelectedCustomerWhatsapp(true);
+        return;
+      }
+
+      const msgText = document.getElementById('stmtWhatsappMsg').value.trim();
+      const waUrl = `https://wa.me/${formattedPhone}?text=${encodeURIComponent(msgText)}`;
+      window.open(waUrl, '_blank');
+    }
+
+    function copyStatementMessage() {
+      const textarea = document.getElementById('stmtWhatsappMsg');
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+        showToast('Message copied to clipboard!');
+      } catch (err) {
+        showToast('Could not copy text');
+      }
+    }
+
+    function editSelectedCustomerWhatsapp(autoSendAfter = false) {
+      const custName = appState.selectedStatementCustomer;
+      if (!custName) return;
+      const custObj = appState.customers.find(
+        (c) => c.name.trim().toLowerCase() === custName.trim().toLowerCase()
+      );
+
+      openInputModal(
+        'Customer WhatsApp #',
+        `Enter WhatsApp number for ${custName} (country code +${appState.countryCode} applied automatically if starting with 0):`,
+        custObj ? custObj.whatsapp : '',
+        (newPhone) => {
+          const cleanPhone = newPhone.trim();
+          if (custObj) {
+            custObj.whatsapp = cleanPhone;
+          } else {
+            appState.customers.push({ name: custName, whatsapp: cleanPhone, openingBalance: 0 });
+          }
+          saveToStorage();
+          refreshAllViews();
+          renderStatement(custName);
+          showToast('WhatsApp number updated');
+          if (autoSendAfter && formatWhatsAppNumber(cleanPhone)) {
+            sendWhatsAppReminder();
+          }
+        }
+      );
+    }
+
+    // Export Excel-Ready CSV
+    function exportExcelCSV() {
+      const summary = computeLedgerSummary();
+      const rows = [];
+
+      rows.push([`${(appState.storeName || 'MY STORE').toUpperCase()} - UDHAR & CREDIT LEDGER REPORT`]);
+      rows.push(['Generated On', new Date().toLocaleString()]);
+      rows.push([]);
+      rows.push(['CUSTOMERS SUMMARY']);
+      rows.push(['Customer Name', 'WhatsApp #', 'Opening Balance', 'Total Udhar', 'Total Paid', 'Net Balance Due', 'Status']);
+
+      summary.customersList.forEach((c) => {
+        const status = c.netDue > 0 ? 'Payment Due' : c.netDue < 0 ? 'Advance' : 'Clear';
+        rows.push([c.name, c.whatsapp, c.opening, c.udhar, c.paid, c.netDue, status]);
+      });
+
+      rows.push([]);
+      rows.push(['ALL TRANSACTIONS']);
+      rows.push(['Date', 'Customer Name', 'Type', 'Item / Notes', 'Amount']);
+
+      appState.entries.forEach((e) => {
+        rows.push([e.date, e.customerName, e.type, e.item, e.amount]);
+      });
+
+      const csvContent = rows
+        .map((r) =>
+          r
+            .map((cell) => {
+              const str = String(cell ?? '');
+              return `"${str.replace(/"/g, '""')}"`;
+            })
+            .join(',')
+        )
+        .join('\r\n');
+
+      const blob = new Blob(['\uFEFF' + csvContent], { type: 'text/csv;charset=utf-8;' });
+      const stamp = new Date().toISOString().split('T')[0];
+      const safeStore = (appState.storeName || 'Store').replace(/[^a-zA-Z0-9]+/g, '_');
+      triggerDownload(blob, `${safeStore}_Udhar_Ledger_${stamp}.csv`);
+      showToast('Excel CSV downloaded!');
+    }
+
+    // Full JSON Backup & Restore
+    function downloadJsonBackup() {
+      const payload = {
+        exportedAt: new Date().toISOString(),
+        storeName: appState.storeName,
+        countryCode: appState.countryCode,
+        whatsappLang: appState.whatsappLang,
+        customers: appState.customers,
+        entries: appState.entries
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const stamp = new Date().toISOString().split('T')[0];
+      const safeStore = (appState.storeName || 'Store').replace(/[^a-zA-Z0-9]+/g, '_');
+      triggerDownload(blob, `${safeStore}_Backup_${stamp}.json`);
+      showToast('Full JSON backup saved!');
+    }
+
+    function restoreJsonBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed.customers) || !Array.isArray(parsed.entries)) {
+            showToast('Invalid backup file format');
+            return;
+          }
+          openConfirmModal(
+            'Restore Backup?',
+            `Replace current records with ${parsed.customers.length} customers and ${parsed.entries.length} entries from this backup?`,
+            () => {
+              if (parsed.storeName) appState.storeName = parsed.storeName;
+              if (parsed.countryCode) appState.countryCode = parsed.countryCode;
+              if (parsed.whatsappLang) appState.whatsappLang = parsed.whatsappLang;
+              appState.customers = parsed.customers;
+              appState.entries = parsed.entries;
+              saveToStorage();
+              syncSettingsInputs();
+              refreshAllViews();
+              showToast('Backup restored successfully!');
+            }
+          );
+        } catch (err) {
+          showToast('Could not read backup file');
+        }
+        event.target.value = '';
+      };
+      reader.readAsText(file);
+    }
+
+    function triggerDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    // Demo Data & Reset
+    function loadSampleData() {
+      openConfirmModal(
+        'Load Demo Customers?',
+        'This will add sample shop customers and Udhar/Payment entries so you can test or demo the app.',
+        () => {
+          const today = new Date().toISOString().split('T')[0];
+          appState.customers = [
+            { name: 'Muhammad Tariq', whatsapp: '03001234567', openingBalance: 0 },
+            { name: 'Bilal Ahmed', whatsapp: '03217654321', openingBalance: 1500 },
+            { name: 'Usman Hardware', whatsapp: '03339876543', openingBalance: 0 }
+          ];
+          appState.entries = [
+            { id: 'DEMO-1', date: today, customerName: 'Muhammad Tariq', type: 'Udhar', item: 'Atta 20kg + Cooking Oil', amount: 6400 },
+            { id: 'DEMO-2', date: today, customerName: 'Muhammad Tariq', type: 'Payment', item: 'Cash received', amount: 2000 },
+            { id: 'DEMO-3', date: today, customerName: 'Bilal Ahmed', type: 'Udhar', item: 'Monthly Grocery', amount: 4850 },
+            { id: 'DEMO-4', date: today, customerName: 'Usman Hardware', type: 'Udhar', item: 'Tea & Sugar Carton', amount: 3200 },
+            { id: 'DEMO-5', date: today, customerName: 'Usman Hardware', type: 'Payment', item: 'Full cash settled', amount: 3200 }
+          ];
+          saveToStorage();
+          refreshAllViews();
+          switchTab('home');
+          showToast('Sample counter data loaded!');
+        }
+      );
+    }
+
+    function confirmResetData() {
+      openConfirmModal(
+        'Reset All Ledger Data?',
+        'This will permanently delete all customers and transactions on this device. Export a backup first if needed.',
+        () => {
+          appState.customers = [];
+          appState.entries = [];
+          appState.selectedStatementCustomer = '';
+          saveToStorage();
+          refreshAllViews();
+          showToast('All data cleared');
+        }
+      );
+    }
+
+    // Custom Modals (Replaces native prompt/confirm)
+    function openStoreModal(isFirstRun = false) {
+      openInputModal(
+        isFirstRun ? 'Welcome! Set Your Shop Name' : 'Edit Shop Name',
+        'Your shop name appears at the top of the app and in customer WhatsApp messages.',
+        appState.storeName === 'My Store' && isFirstRun ? '' : appState.storeName,
+        (val) => {
+          appState.storeName = val.trim() || 'My Store';
+          saveToStorage();
+          syncSettingsInputs();
+          updateStoreHeader();
+          if (appState.selectedStatementCustomer) {
+            renderStatement(appState.selectedStatementCustomer);
+          }
+          showToast('Shop name updated!');
+        }
+      );
+    }
+
+    function openInputModal(title, desc, initialValue, onSave) {
+      const modal = document.getElementById('customModal');
+      const input = document.getElementById('modalInput');
+      const confirmBtn = document.getElementById('modalConfirmBtn');
+
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalDesc').textContent = desc;
+      input.value = initialValue || '';
+
+      modal.classList.remove('hidden');
+      setTimeout(() => input.focus(), 50);
+
+      confirmBtn.onclick = () => {
+        closeModal();
+        onSave(input.value);
+      };
+    }
+
+    function closeModal() {
+      document.getElementById('customModal').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+
+      modal.classList.remove('hidden');
+      document.getElementById('confirmYesBtn').onclick = () => {
+        closeConfirmModal();
+        onConfirm();
+      };
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+    }
+
+    // Safe Escaping Helpers
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeJs(str) {
+      return String(str ?? '').replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+    }
+  </script>
+</body>
+</html>
